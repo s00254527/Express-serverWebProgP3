@@ -1,7 +1,6 @@
 import argon2 from 'argon2';
 import {UserModel} from '../model/users';
 import {UserAlreadyExsistsError,UnauthorizedError} from '../utils/apperrors';
-
 import jwt from 'jsonwebtoken';
 
 //importing crypto from node js 
@@ -55,8 +54,8 @@ export class AuthService{
 
     createToken(payload:TokenPayload):string{
         return jwt.sign(payload,env.jwtSecret,{
-            algorithm:'H256',
-            expiresIn:env.jwtExpirsesIn as jwt.SignOptions['expiresIn'],
+            algorithm:'HS256',
+            expiresIn:env.jwtExpiresIN as jwt.SignOptions['expiresIn'],
         });
     }
 
