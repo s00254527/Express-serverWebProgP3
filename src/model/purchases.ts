@@ -1,4 +1,4 @@
-import {Schema } from "mongoose";
+import {Schema,Types } from "mongoose";
 import { z } from "zod";
 
 
@@ -24,7 +24,7 @@ Cheque = 'Cheque'
 export interface IPurchase{
     //removed id as there was no point in addding that 
     //since mongo has the id.
-    
+    userId:Types.ObjectId,
     //id: string;//id for the id of the purchase
     type: PurchaseType;//type of purchase, e.g. "food"
     amount: number;//amount of the purchase
@@ -33,9 +33,10 @@ export interface IPurchase{
 }
 
 //this is the required model. Making it ensure that we have all of the information before we push
-
+//this is the moongoose schema from what Im aware of. Im going to add users to this, 
+//as I need to show their purchases
 export const PurchaseModel = new Schema<IPurchase>({
-   // id: { type: String, required: true },
+   userId:{type:Schema.Types.ObjectId,ref:'User',required:true},
    //had to change the object values for the enum
     type: { type: String, enum: Object.values(PurchaseType), required: true },
     amount: { type: Number, required: true },
