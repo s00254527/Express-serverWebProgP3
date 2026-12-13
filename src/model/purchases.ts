@@ -1,6 +1,6 @@
 import {Schema } from "mongoose";
 import { z } from "zod";
-import coerce from '@codemirror/commands';
+
 
 //was advised to create an enum
 enum PurchaseType{
@@ -48,7 +48,7 @@ export const purchaseZSchema = z.object({
     type:z.enum( PurchaseType),//didnt import this as it caused problems 
     amount: z.number().positive(),//ensure the number is posotive 
     transaction:z.enum(TransactionType).optional(),//using the same enum typing for this. also ensreing its optional. 
-    date: z.coerce.date().min(new Date("2026-01-01")).optional(),
+    date: z.coerce.date().min(new Date("2000-01-01")).optional(),
 });
 //this is using for checking the params entered. 
 export const purchaseParamsSchema = z.object({

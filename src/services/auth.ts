@@ -86,7 +86,7 @@ export class AuthService{
 
     //using SAH 256 instead of argon2 as long as the token is long and random
     private hashRefreshToken(token:string):string{
-        return crypto.createHash('sah256').update(token).digest('hex');
+        return crypto.createHash('sha256').update(token).digest('hex');
     }
 
     private async issueTokens(user:{_id:Types.ObjectId,email:string,name:string}):Promise<AuthTokens>{

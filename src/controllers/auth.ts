@@ -1,6 +1,7 @@
 import {CookieOptions,Request,Response} from 'express';
 import {AuthService} from '../services/auth';
 import {UnauthorizedError,UserAlreadyExsistsError} from '../utils/apperrors';
+import {UserModel} from '../model/users';
 
 //tjos os the refresh cookie name
 const REFRESH_COOKIE_NAME = 'refreshToken';
@@ -12,7 +13,7 @@ const refreshCookieOptions : CookieOptions ={
     httpOnly:true,
     secure:false,//set true in production
     sameSite:'strict',
-    path: 'api/v1/auth',
+    path: '/API/V1/auth',
     maxAge:7*24*60*60*1000,//7 days
 };
 //now this is the main class
@@ -30,10 +31,11 @@ export class AuthController{
     //login
     login = async (req: Request,res:Response):Promise<void>=>{
         const {email,password} = req.body;
-        const token = await authService.login(email,password);
-        res.cookie(REFRESH_COOKIE_NAME,token.refreshToken,refreshCookieOptions);
-        res.status(200).json({token});
+         const { accessToken, refreshToken } = await authService.login(email, password);
+        const user = await UserModel.findOne({ email }); // passwordHash is excluded by select: false
 
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, refreshCookieOptions);
+  res.status(200).json({ token: accessToken, user });
     }
 
 
@@ -67,7 +69,7 @@ export class AuthController{
         const token = req.cookies?.[REFRESH_COOKIE_NAME];
         if(token) await authService.logout(token);
 
-        res.clearCookie(REFRESH_COOKIE_NAME,refreshCookieOptions);
+        res.clearCookie(REFRESH_COOKIE_NAME, refreshCookieOptions);
         res.status(204);
     }
 }
