@@ -66,8 +66,8 @@ export class AuthService{
     //this is the hashing for users logging in
     async login(email:string,password:string):Promise<AuthTokens>{
         const user = await  UserModel.findOne({email}).select('+passwordHash');
-
-        if(!user){
+        //this checks if the user is how they say they are with the correct password nad EMAIL
+        if(!user || !(await argon2.verify(user.passwordHash, password))){
             throw new UnauthorizedError("Invalid email or password");
 
         }
