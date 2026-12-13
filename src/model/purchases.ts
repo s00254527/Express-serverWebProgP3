@@ -20,12 +20,13 @@ Card = 'Card',
 BANK_TRANSFER = 'Bank Transfer',
 Cheque = 'Cheque'
 }
-
+//this is the basic interface
 export interface IPurchase{
     //removed id as there was no point in addding that 
     //since mongo has the id.
     userId:Types.ObjectId,
     //id: string;//id for the id of the purchase
+    title?:string; //this is for titles 
     type: PurchaseType;//type of purchase, e.g. "food"
     amount: number;//amount of the purchase
     transaction?:TransactionType;//type of monitary useage for the transaction
@@ -36,8 +37,9 @@ export interface IPurchase{
 //this is the moongoose schema from what Im aware of. Im going to add users to this, 
 //as I need to show their purchases
 export const PurchaseModel = new Schema<IPurchase>({
-   userId:{type:Schema.Types.ObjectId,ref:'User',required:true},
-   //had to change the object values for the enum
+    userId:{type:Schema.Types.ObjectId,ref:'User',required:true},
+    title:{type:String,trim:true,maxlenght:60},
+    //had to change the object values for the enum
     type: { type: String, enum: Object.values(PurchaseType), required: true },
     amount: { type: Number, required: true },
     transaction:{type:String, enum: Object.values(TransactionType),required:false},
@@ -47,7 +49,8 @@ export const PurchaseModel = new Schema<IPurchase>({
 //this is just for testing on the routes and ensuring the data is ok. 
 export const purchaseZSchema = z.object({
     body:z.object({
-         type:z.enum( PurchaseType),//didnt import this as it caused problems 
+    title:z.string().trim().max(60).optional(), //tis is the optional title. 
+    type:z.enum( PurchaseType),//didnt import this as it caused problems 
     amount: z.number().positive(),//ensure the number is posotive 
     transaction:z.enum(TransactionType).optional(),//using the same enum typing for this. also ensreing its optional. 
     date: z.coerce.date().min(new Date("2000-01-01")).optional(),
