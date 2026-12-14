@@ -1,6 +1,6 @@
 import {CookieOptions,Request,Response} from 'express';
 import {AuthService} from '../services/auth';
-import {UnauthorizedError,UserAlreadyExsistsError} from '../utils/apperrors';
+import {UnauthorizedError} from '../utils/apperrors';
 import {UserModel} from '../model/users';
 
 //tjos os the refresh cookie name

@@ -1,16 +1,29 @@
-import request from "supertest"; 
-import { app } from "../src/app"; 
-import { connectDB } from "../src/database/db";
+import request from 'supertest';
+import { vi } from 'vitest';
+import { Types } from 'mongoose';
+import { AuthService } from '../src/services/auth';
+import { app } from '../src/app';
 
+vi.mock('../src/services/PurchaseService', () => ({
+  PurchaseService: class {
+    getAllPurchases = vi.fn().mockResolvedValue([]);
+  },
+}));
 
-beforeAll(async () => {
-    await connectDB();
+describe('GET /purchases', () => {
+  it('returns all purchases', async () => {
+    const authService = new AuthService();
+    const token = authService.createToken({
+      sub: new Types.ObjectId().toString(),
+      email: 'test@example.com',
+      name: 'Test User',
+    });
+
+    const response = await request(app)
+      .get('/api/v1/purchases')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  });
 });
-
-describe('GET /purchases', () => { 
-    it('returns all purchases', async () => { 
-        const response = await request(app) 
-            .get('/api/v1/purchases'); 
-     expect(response.status).toBe(200); 
-    }); 
-}); 

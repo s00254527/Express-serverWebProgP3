@@ -1,0 +1,107 @@
+### Auth tests (VS Code "REST Client" extension)
+### Start the Express server, then send the requests in order, top to bottom.
+### These are throwaway test accounts only.
+
+@baseUrl = http://localhost:3000/API/V1
+@password = TestPass123
+@emailA = test.usera@example.com
+@emailB = test.userb@example.com
+
+
+### ---------- Setup ----------
+
+### 1. Register user A (201, or 409 if you have run this before)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User A",
+  "email": "{{emailA}}",
+  "password": "{{password}}"
+}
+
+### 2. Register user B (201, or 409 if you have run this before)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test User B",
+  "email": "{{emailB}}",
+  "password": "{{password}}"
+}
+
+
+### ---------- Protected route, no token ----------
+
+### 3. Expect 401
+GET {{baseUrl}}/Purchases
+
+
+### ---------- Protected route, valid token ----------
+
+### 4. Log in as user A (200)
+# @name loginA
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailA}}",
+  "password": "{{password}}"
+}
+
+### 5. Get user A's purchases (expect 200)
+GET {{baseUrl}}/Purchases
+Authorization: Bearer {{loginA.response.body.token}}
+
+
+### ---------- Duplicate email ----------
+
+### 6. Register user A's email again (expect 409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Duplicate User",
+  "email": "{{emailA}}",
+  "password": "{{password}}"
+}
+
+
+### ---------- Ownership ----------
+
+### 7. User A creates a purchase (201)
+# @name createA
+POST {{baseUrl}}/Purchases
+Authorization: Bearer {{loginA.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Owned by user A",
+  "type": "Food",
+  "amount": 10
+}
+
+### 8. Log in as user B (200)
+# @name loginB
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailB}}",
+  "password": "{{password}}"
+}
+
+### 9. User B tries to change user A's purchase (expect 403)
+PUT {{baseUrl}}/Purchases/{{createA.response.body._id}}
+Authorization: Bearer {{loginB.response.body.token}}
+Content-Type: application/json
+
+{
+  "title": "Changed by user B",
+  "type": "Food",
+  "amount": 999
+}
+
+### 10. User B tries to delete user A's purchase (expect 403)
+DELETE {{baseUrl}}/Purchases/{{createA.response.body._id}}
+Authorization: Bearer {{loginB.response.body.token}}

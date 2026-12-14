@@ -28,5 +28,8 @@ export class PurchaseService {
     async deletePurchase(id: string,userId:string): Promise<HydratedDocument<IPurchase> | null> {
         return await Purchase.findByIdAndDelete({_id:id,userId});
     }
-
+    //purchase exsists
+async purchaseExists(id: string): Promise<boolean> {
+    return (await Purchase.exists({ _id: id })) !== null;
+}
 }

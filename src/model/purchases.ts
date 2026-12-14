@@ -61,7 +61,7 @@ export const purchaseZSchema = z.object({
 export const purchaseParamsSchema = z.object({
       params: z.object({
     id: z
-      .string()
+      .string()//this is the regex
       .regex(/^[0-9a-fA-F]{24}$/, 'Invalid ObjectId')
   })
 });

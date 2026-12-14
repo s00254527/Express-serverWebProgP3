@@ -1,7 +1,2 @@
-import { connectDB} from "../src/database/db"; 
+// Vitest setup kept empty. Database and service dependencies are controlled per test.
 
-
-beforeAll(async () => { 
-    console.log('Run once before tests'); 
-   await connectDB(); 
-}); 
